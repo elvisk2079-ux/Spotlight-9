@@ -25,6 +25,9 @@ TOPICS = [
      "images, learn, a certain way, for example, this is why, teach, firstly, stare at, opinion…"),
     ("Стр. 48 · Just an Illusion", "p48/48.html", "s9-48", "48 · Всё вместе (25 слов)",
      "повторение после двух частей — лучше на следующий день"),
+    ("Robots", "robots/robots-1.html", "s9-robots-1", "Robots · Часть 1 (13 слов)", ""),
+    ("Robots", "robots/robots-2.html", "s9-robots-2", "Robots · Часть 2 (10 слов)", ""),
+    ("Robots", "robots/robots.html", "s9-robots", "Robots · Все слова (23 слова)", ""),
 ]
 
 def back(depth):
@@ -40,6 +43,8 @@ def build_packs():
         out = os.path.join(OUT, pack + ".html")
         subprocess.run([sys.executable, os.path.join(SRC, "engine", "build.py"), tmp, out], check=True)
         page = open(out).read().replace('<header class="hero wrap">', back(path.count("/")) + '\n<header class="hero wrap">', 1)
+        if os.path.exists(os.path.join(SITE, os.path.dirname(path), "index.html")):  # text has its own entry page
+            page = page.replace('href="../index.html">← Spotlight 9: все тексты', 'href="index.html">← Все части текста', 1)
         dest = os.path.join(SITE, path)
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         open(dest, "w").write(HEAD + page)
@@ -97,6 +102,8 @@ def redirect(path, to):
         f'<title>Spotlight 9</title></head><body><a href="{to}">Spotlight 9</a></body></html>\n')
 
 if __name__ == "__main__":
-    build_packs(); hub()
+    build_packs()
+    # index.html is now edited by hand (p50 and later texts have their own entry pages) — rebuild it only on request
+    if "--hub" in sys.argv: hub()
     redirect("p43/43-mix.html", "../index.html")
     print("built:", [t[1] for t in TOPICS])
